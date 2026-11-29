@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Loader2, ArrowLeft, ArrowRight } from "lucide-react"
+import { Loader2, ArrowLeft, ArrowRight, Search, X } from "lucide-react"
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -23,10 +23,13 @@ const MAIN_TABS = [
   { id: "all", label: "ВСЁ МЕНЮ", matchSlugs: [] },
 ]
 
+const normalize = (v: string) => v.toLowerCase().replace(/ё/g, "е").trim()
+
 const smoothEase: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 export function Menu() {
   const [activeTab, setActiveTab] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
   const { data: menu, loading, failed } = useApi<MenuCategory[]>("/api/menu/")
   
   const categories = (menu ?? []).filter((c) => c.dishes.length > 0)
@@ -40,15 +43,29 @@ export function Menu() {
     })
     .flatMap((c) => c.dishes.map((dish) => ({ ...dish, category: c.name })))
 
+  const q = normalize(query)
+  const searched = q
+    ? filtered.filter((item) =>
+        normalize(`${item.name} ${item.description ?? ""}`).includes(q),
+      )
+    : filtered
+
+  const openTab = (id: string | null) => {
+    setQuery("")
+    setActiveTab(id)
+  }
+
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-clip">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="sticky top-0 h-screen overflow-hidden">
         <img
           src={menuHero}
           alt=""
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 via-85% to-forest" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 to-black/50" />
+        </div>
       </div>
 
       <div className="relative pt-32 pb-24 px-6 max-w-7xl mx-auto">
@@ -81,7 +98,7 @@ export function Menu() {
                   {MAIN_TABS.map((tab, index) => (
                     <button
                       key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => openTab(tab.id)}
                       className="group flex items-center justify-between w-full p-6 bg-forest-dark/80 border-2 border-gold/30 hover:border-gold/80 rounded-xl transition-all duration-300 hover:bg-forest-dark/95 hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
                     >
                       <div className="flex items-center gap-6">
@@ -110,24 +127,50 @@ export function Menu() {
                 >
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8 border-b-2 border-gold/30 pb-6 w-full">
                     <button
-                      onClick={() => setActiveTab(null)}
+                      onClick={() => openTab(null)}
                       className="flex items-center gap-2 text-offwhite-dim hover:text-gold transition-colors bg-forest-dark/80 border-2 border-gold/30 px-6 py-3 rounded-full hover:bg-forest-dark/95 hover:border-gold/80"
                     >
                       <ArrowLeft size={18} />
                       Назад к разделам
                     </button>
+                    <div className="relative w-full sm:flex-1 sm:max-w-md sm:mx-auto group/search">
+                      <Search
+                        size={18}
+                        className="absolute left-5 top-1/2 -translate-y-1/2 text-gold/60 group-focus-within/search:text-gold transition-colors pointer-events-none"
+                      />
+                      <input
+                        type="text"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="Поиск по блюдам"
+                        aria-label="Поиск по блюдам"
+                        className="w-full bg-forest-dark/80 border-2 border-gold/30 hover:border-gold/60 focus:border-gold focus:bg-forest-dark/95 focus:outline-none rounded-full pl-12 pr-11 py-3 text-offwhite placeholder:text-offwhite-dim/60 transition-colors duration-300"
+                      />
+                      {query && (
+                        <button
+                          type="button"
+                          onClick={() => setQuery("")}
+                          aria-label="Очистить поиск"
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-gold/60 hover:text-gold transition-colors"
+                        >
+                          <X size={18} />
+                        </button>
+                      )}
+                    </div>
                     <h2 className="text-3xl sm:text-4xl font-display text-gold uppercase tracking-widest drop-shadow-md">
                       {MAIN_TABS.find(t => t.id === activeTab)?.label}
                     </h2>
                   </div>
 
-                  {filtered.length === 0 ? (
+                  {searched.length === 0 ? (
                     <p className="text-center text-offwhite-dim text-lg py-12 bg-forest-dark/80 border-2 border-gold/20 rounded-xl w-full">
-                      В этой категории пока нет позиций.
+                      {q
+                        ? `По запросу «${query.trim()}» ничего не найдено.`
+                        : "В этой категории пока нет позиций."}
                     </p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                      {filtered.map((item) => (
+                      {searched.map((item) => (
                         <div
                           key={item.id}
                           className="rounded-xl overflow-hidden flex flex-col group cursor-pointer border-2 border-gold/20 hover:border-gold/60 transition-all duration-300 bg-forest-dark/90 hover:shadow-[0_12px_40px_-8px_rgba(97,24,32,0.8)]"
