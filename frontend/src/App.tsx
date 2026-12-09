@@ -21,7 +21,7 @@ import { twMerge } from "tailwind-merge"
 import { Booking } from "./pages/Booking"
 import { Gallery } from "./pages/Gallery"
 import { Contacts } from "./pages/Contacts"
-import { EventCard, Events } from "./pages/Events"
+import { EventCard, Events, EventDetails } from "./pages/Events"
 import { Privacy } from "./pages/Privacy"
 import { Menu } from "./pages/Menu"
 import { Vacancies } from "./pages/Vacancies"
@@ -338,6 +338,14 @@ function AppShell() {
         <Route path="/" element={<Home />} />
         <Route path="/menu" element={enabledSections.menu ? <Menu /> : <Placeholder title="НАШЕ МЕНЮ" />} />
         <Route path="/events" element={enabledSections.events ? <Events /> : <Placeholder title="СОБЫТИЯ" />} />
+        <Route
+          path="/events/:id"
+          element={
+            enabledSections.events
+              ? <EventDetails />
+              : <Placeholder title="СОБЫТИЯ" />
+          }
+        />
         <Route path="/gallery" element={enabledSections.gallery ? <Gallery /> : <Placeholder title="ГАЛЕРЕЯ" />} />
         <Route path="/booking" element={enabledSections.booking ? <Booking /> : <Placeholder title="БРОНЬ СТОЛА" />} />
         <Route path="/contacts" element={enabledSections.contacts ? <Contacts /> : <Placeholder title="КОНТАКТЫ" />} />
