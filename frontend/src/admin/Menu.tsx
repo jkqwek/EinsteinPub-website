@@ -41,18 +41,47 @@ type Dish = {
   is_available: boolean
   created_at: string
   updated_at: string
+  is_spicy: boolean
+  is_vegan: boolean
+  is_gluten_free: boolean
+  is_hit: boolean
 }
 
 type CategoryForm = { slug: string; name: string; sort_order: number; is_active: boolean }
 const emptyCategory: CategoryForm = { slug: "", name: "", sort_order: 0, is_active: true }
 
-type DishForm = { name: string; description: string; price: number; weight: string; is_available: boolean; sort_order: number; imageFile: File | null }
-const emptyDish: DishForm = { name: "", description: "", price: 0, weight: "", is_available: true, sort_order: 0, imageFile: null }
+type DishForm = {
+  name: string
+  description: string
+  price: number
+  weight: string
+  is_available: boolean
+  is_spicy: boolean
+  is_vegan: boolean
+  is_gluten_free: boolean
+  is_hit: boolean
+  sort_order: number
+  imageFile: File | null
+}
 
-function DraggableCategory({ 
-  c, isSelected, onSelect, onEdit, onDelete 
-}: { 
-  c: Category; isSelected: boolean; onSelect: () => void; onEdit: () => void; onDelete: () => void 
+const emptyDish: DishForm = {
+  name: "",
+  description: "",
+  price: 0,
+  weight: "",
+  is_available: true,
+  is_spicy: false,
+  is_vegan: false,
+  is_gluten_free: false,
+  is_hit: false,
+  sort_order: 0,
+  imageFile: null,
+}
+
+function DraggableCategory({
+  c, isSelected, onSelect, onEdit, onDelete
+}: {
+  c: Category; isSelected: boolean; onSelect: () => void; onEdit: () => void; onDelete: () => void
 }) {
   const controls = useDragControls()
 
@@ -67,8 +96,8 @@ function DraggableCategory({
         isSelected ? "bg-gold/10 border-gold/30" : "hover:bg-forest-dark/50 border-transparent bg-forest-dark/20"
       )}
     >
-      <div 
-        onPointerDown={(e) => controls.start(e)} 
+      <div
+        onPointerDown={(e) => controls.start(e)}
         className="cursor-grab active:cursor-grabbing p-1 text-offwhite-dim/40 hover:text-gold transition-colors touch-none"
       >
         <GripVertical size={16} />
@@ -95,10 +124,10 @@ function DraggableCategory({
   )
 }
 
-function DraggableDish({ 
-  d, onEdit, onDelete 
-}: { 
-  d: Dish; onEdit: () => void; onDelete: () => void 
+function DraggableDish({
+  d, onEdit, onDelete
+}: {
+  d: Dish; onEdit: () => void; onDelete: () => void
 }) {
   const controls = useDragControls()
 
@@ -109,8 +138,8 @@ function DraggableDish({
       dragControls={controls}
       className="group flex items-center gap-3 p-3 rounded-xl hover:bg-forest-dark/50 transition-colors border border-transparent hover:border-gold/10 bg-forest-dark/20"
     >
-      <div 
-        onPointerDown={(e) => controls.start(e)} 
+      <div
+        onPointerDown={(e) => controls.start(e)}
         className="cursor-grab active:cursor-grabbing p-1 text-offwhite-dim/40 hover:text-gold transition-colors touch-none"
       >
         <GripVertical size={18} />
@@ -129,8 +158,16 @@ function DraggableDish({
           <span className="text-offwhite font-semibold truncate text-base">{d.name}</span>
           {d.is_available ? <Check size={14} className="text-emerald-400 shrink-0" /> : <EyeOff size={14} className="text-red-400 shrink-0" />}
         </div>
+
         <div className="text-sm text-gold font-display mt-0.5">
           {d.price} ₽ {d.weight && <span className="text-offwhite-dim text-xs ml-1">· {d.weight}</span>}
+        </div>
+
+        <div className="flex flex-wrap gap-1 mt-1">
+          {d.is_hit && <span className="text-[10px] text-gold bg-gold/10 px-2 py-0.5 rounded">Хит продаж</span>}
+          {d.is_spicy && <span className="text-[10px] text-red-400 bg-red-500/10 px-2 py-0.5 rounded">Острое</span>}
+          {d.is_vegan && <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">Веган</span>}
+          {d.is_gluten_free && <span className="text-[10px] text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded">Без глютена</span>}
         </div>
       </div>
 
@@ -222,7 +259,11 @@ export function AdminMenu() {
   }
 
   function openCreateCategory() { setCatForm(emptyCategory); setCatModal({ open: true, editing: null }) }
-  function openEditCategory(c: Category) { setCatForm({ slug: c.slug, name: c.name, sort_order: c.sort_order, is_active: c.is_active }); setCatModal({ open: true, editing: c }) }
+
+  function openEditCategory(c: Category) {
+    setCatForm({ slug: c.slug, name: c.name, sort_order: c.sort_order, is_active: c.is_active })
+    setCatModal({ open: true, editing: c })
+  }
 
   async function onSubmitCategory(e: FormEvent) {
     e.preventDefault()
@@ -236,16 +277,16 @@ export function AdminMenu() {
         const flat = Object.values(body).flat() as string[]
         throw new Error(flat[0] || "Не удалось сохранить")
       }
-      
+
       const savedCat: Category = await res.json()
-      
+
       if (catModal.editing) {
         setCategories(prev => prev ? prev.map(c => c.id === savedCat.id ? savedCat : c) : [savedCat])
       } else {
         setCategories(prev => prev ? [...prev, savedCat] : [savedCat])
         setSelectedId(savedCat.id)
       }
-      
+
       setCatModal({ open: false, editing: null })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка")
@@ -259,7 +300,7 @@ export function AdminMenu() {
     try {
       const res = await adminFetch(`/api/admin/menu/categories/${c.id}/`, { method: "DELETE" })
       if (!res.ok && res.status !== 204) throw new Error("Не удалось удалить")
-      
+
       setCategories(prev => prev ? prev.filter(cat => cat.id !== c.id) : [])
       if (selectedId === c.id) setSelectedId(null)
     } catch (err) {
@@ -267,8 +308,28 @@ export function AdminMenu() {
     }
   }
 
-  function openCreateDish() { if (selectedId === null) return; setDishForm(emptyDish); setDishModal({ open: true, editing: null }) }
-  function openEditDish(d: Dish) { setDishForm({ name: d.name, description: d.description, price: d.price, weight: d.weight, is_available: d.is_available, sort_order: d.sort_order, imageFile: null }); setDishModal({ open: true, editing: d }) }
+  function openCreateDish() {
+    if (selectedId === null) return
+    setDishForm(emptyDish)
+    setDishModal({ open: true, editing: null })
+  }
+
+  function openEditDish(d: Dish) {
+    setDishForm({
+      name: d.name,
+      description: d.description,
+      price: d.price,
+      weight: d.weight,
+      is_available: d.is_available,
+      is_spicy: d.is_spicy,
+      is_vegan: d.is_vegan,
+      is_gluten_free: d.is_gluten_free,
+      is_hit: d.is_hit,
+      sort_order: d.sort_order,
+      imageFile: null,
+    })
+    setDishModal({ open: true, editing: d })
+  }
 
   async function onSubmitDish(e: FormEvent) {
     e.preventDefault()
@@ -281,6 +342,10 @@ export function AdminMenu() {
       fd.append("price", String(dishForm.price))
       fd.append("weight", dishForm.weight)
       fd.append("is_available", String(dishForm.is_available))
+      fd.append("is_spicy", String(dishForm.is_spicy))
+      fd.append("is_vegan", String(dishForm.is_vegan))
+      fd.append("is_gluten_free", String(dishForm.is_gluten_free))
+      fd.append("is_hit", String(dishForm.is_hit))
       fd.append("sort_order", String(dishForm.sort_order))
       if (!dishModal.editing) fd.append("category", String(selectedId))
       if (dishForm.imageFile) fd.append("image", dishForm.imageFile)
@@ -293,7 +358,7 @@ export function AdminMenu() {
         const flat = Object.values(body).flat() as string[]
         throw new Error(flat[0] || "Не удалось сохранить")
       }
-      
+
       const savedDish: Dish = await res.json()
 
       if (dishModal.editing) {
@@ -302,7 +367,7 @@ export function AdminMenu() {
         setDishes(prev => prev ? [...prev, savedDish] : [savedDish])
         setCategories(prev => prev ? prev.map(c => c.id === selectedId ? { ...c, dish_count: c.dish_count + 1 } : c) : [])
       }
-      
+
       setDishModal({ open: false, editing: null })
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка")
@@ -316,7 +381,7 @@ export function AdminMenu() {
     try {
       const res = await adminFetch(`/api/admin/menu/dishes/${d.id}/`, { method: "DELETE" })
       if (!res.ok && res.status !== 204) throw new Error("Не удалось удалить")
-      
+
       setDishes(prev => prev ? prev.filter(dish => dish.id !== d.id) : [])
       setCategories(prev => prev ? prev.map(c => c.id === selectedId ? { ...c, dish_count: Math.max(0, c.dish_count - 1) } : c) : [])
     } catch (err) {
@@ -338,7 +403,6 @@ export function AdminMenu() {
       {error && <div className="mb-6 text-sm text-red-400 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-3">{error}</div>}
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8">
-        {/* ЛЕВАЯ КОЛОНКА: КАТЕГОРИИ */}
         <section className="bg-forest-dark/30 border border-gold/10 rounded-2xl p-5 flex flex-col">
           <div className="flex items-center justify-between mb-5 shrink-0">
             <h2 className="font-display text-lg text-gold">Категории</h2>
@@ -350,19 +414,18 @@ export function AdminMenu() {
 
           <Reorder.Group axis="y" values={categories || []} onReorder={onReorderCategories} className="space-y-2">
             {categories?.map((c) => (
-              <DraggableCategory 
-                key={c.id} 
-                c={c} 
-                isSelected={c.id === selectedId} 
-                onSelect={() => setSelectedId(c.id)} 
-                onEdit={() => openEditCategory(c)} 
-                onDelete={() => onDeleteCategory(c)} 
+              <DraggableCategory
+                key={c.id}
+                c={c}
+                isSelected={c.id === selectedId}
+                onSelect={() => setSelectedId(c.id)}
+                onEdit={() => openEditCategory(c)}
+                onDelete={() => onDeleteCategory(c)}
               />
             ))}
           </Reorder.Group>
         </section>
 
-        {/* ПРАВАЯ КОЛОНКА: БЛЮДА */}
         <section className="bg-forest-dark/30 border border-gold/10 rounded-2xl p-6 flex flex-col">
           <div className="flex items-center justify-between mb-6 border-b border-gold/10 pb-5 shrink-0">
             <h2 className="font-display text-lg text-gold">{selectedCategory ? `Блюда · ${selectedCategory.name}` : "Выберите категорию"}</h2>
@@ -376,11 +439,11 @@ export function AdminMenu() {
           {selectedCategory && dishes && dishes.length > 0 && (
             <Reorder.Group axis="y" values={dishes} onReorder={onReorderDishes} className="space-y-1">
               {dishes.map((d) => (
-                <DraggableDish 
-                  key={d.id} 
-                  d={d} 
-                  onEdit={() => openEditDish(d)} 
-                  onDelete={() => onDeleteDish(d)} 
+                <DraggableDish
+                  key={d.id}
+                  d={d}
+                  onEdit={() => openEditDish(d)}
+                  onDelete={() => onDeleteDish(d)}
                 />
               ))}
             </Reorder.Group>
@@ -388,7 +451,6 @@ export function AdminMenu() {
         </section>
       </div>
 
-      {/* Модалка категории */}
       <AnimatePresence>
         {catModal.open && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="fixed inset-0 z-50 bg-[#07120c]/80 flex items-center justify-center p-4" onClick={() => setCatModal({ open: false, editing: null })}>
@@ -420,15 +482,15 @@ export function AdminMenu() {
         )}
       </AnimatePresence>
 
-      {/* Модалка блюда */}
       <AnimatePresence>
         {dishModal.open && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="fixed inset-0 z-50 bg-[#07120c]/80 flex items-center justify-center p-4 overflow-y-auto" onClick={() => setDishModal({ open: false, editing: null })}>
-            <motion.form initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.15 }} onClick={(e) => e.stopPropagation()} onSubmit={onSubmitDish} className="bg-forest-dark border border-gold/20 rounded-2xl p-6 w-full max-w-2xl shadow-2xl space-y-5 my-8">
+            <motion.form initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onClick={(e) => e.stopPropagation()} onSubmit={onSubmitDish} className="bg-forest-dark border border-gold/20 rounded-2xl p-6 w-full max-w-2xl shadow-2xl space-y-5 my-8">
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-xl font-display text-gold">{dishModal.editing ? "Редактировать блюдо" : "Новое блюдо"}</h2>
                 <button type="button" onClick={() => setDishModal({ open: false, editing: null })} className="p-2 text-offwhite-dim hover:text-gold transition-colors bg-forest-light/5 rounded-lg"><X size={20} /></button>
               </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div className="md:col-span-2">
                   <label className="block text-sm text-offwhite-dim mb-1.5">Название *</label>
@@ -447,15 +509,36 @@ export function AdminMenu() {
                   <textarea rows={3} value={dishForm.description} onChange={(e) => setDishForm({ ...dishForm, description: e.target.value })} className="w-full bg-forest border border-gold/20 rounded-xl px-4 py-2.5 text-offwhite focus:border-gold focus:ring-1 focus:ring-gold outline-none resize-y transition-all" />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm text-offwhite-dim mb-1.5">Фото {dishModal.editing?.image && ""}</label>
+                  <label className="block text-sm text-offwhite-dim mb-1.5">Фото</label>
                   {dishModal.editing?.image && !dishForm.imageFile && <img src={dishModal.editing.image} alt="" loading="lazy" className="w-full h-40 object-cover rounded-xl mb-3 border border-gold/10" />}
                   <input type="file" accept="image/*" onChange={(e) => setDishForm({ ...dishForm, imageFile: e.target.files?.[0] ?? null })} className="w-full text-sm text-offwhite-dim file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-sm file:font-bold file:uppercase file:bg-gold/10 file:text-gold hover:file:bg-gold hover:file:text-forest-dark file:cursor-pointer file:transition-all border border-gold/20 rounded-xl bg-forest p-2" />
                 </div>
               </div>
+
               <label className="flex items-center gap-3 cursor-pointer select-none bg-forest/50 p-3 rounded-xl border border-gold/10 hover:border-gold/30 transition-all">
                 <input type="checkbox" checked={dishForm.is_available} onChange={(e) => setDishForm({ ...dishForm, is_available: e.target.checked })} className="w-5 h-5 accent-gold rounded" />
                 <span className="text-sm text-offwhite font-medium">Доступно (видно на сайте)</span>
               </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([
+                  ["is_hit", "Хит продаж"],
+                  ["is_spicy", "Острое"],
+                  ["is_vegan", "Веганское"],
+                  ["is_gluten_free", "Без глютена"],
+                ] as const).map(([field, label]) => (
+                  <label key={field} className="flex items-center gap-3 cursor-pointer select-none bg-forest/50 p-3 rounded-xl border border-gold/10 hover:border-gold/30 transition-all">
+                    <input
+                      type="checkbox"
+                      checked={dishForm[field]}
+                      onChange={(e) => setDishForm({ ...dishForm, [field]: e.target.checked })}
+                      className="w-5 h-5 accent-gold rounded"
+                    />
+                    <span className="text-sm text-offwhite font-medium">{label}</span>
+                  </label>
+                ))}
+              </div>
+
               <div className="flex gap-3 pt-4">
                 <button type="submit" disabled={saving} className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl font-bold uppercase tracking-wide text-sm bg-gold text-forest-dark hover:bg-gold-light transition-all disabled:opacity-60">
                   {saving && <Loader2 className="animate-spin" size={16} />} {dishModal.editing ? "Сохранить" : "Создать"}

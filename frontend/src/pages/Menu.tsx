@@ -205,7 +205,35 @@ export function Menu() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-offwhite-dim text-xs leading-relaxed line-clamp-3">{item.description}</p>
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {item.is_hit && (
+                                <span className="rounded-full border border-[#c6a66b]/40 bg-[#c6a66b]/10 px-3 py-1 text-[10px] uppercase tracking-wider text-[#d4af37]">
+                                  ★ Хит продаж
+                                </span>
+                              )}
+
+                              {item.is_spicy && (
+                                <span className="rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-[10px] text-red-300">
+                                  Острое
+                                </span>
+                              )}
+
+                              {item.is_vegan && (
+                                <span className="rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-[10px] text-green-300">
+                                  Веганское
+                                </span>
+                              )}
+
+                              {item.is_gluten_free && (
+                                <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-[10px] text-blue-300">
+                                  Без глютена
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-offwhite-dim">
+                              {item.description}
+                            </p>
                           </div>
                         </div>
                       ))}

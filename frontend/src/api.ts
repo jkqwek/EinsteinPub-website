@@ -2,13 +2,18 @@ import { useEffect, useState } from "react"
 
 // Types and calls for the Django API (backend/). Photos come as "/media/..." paths, "" when absent.
 
+
 export type Dish = {
   id: number
   name: string
   description: string
-  price: number // rubles
-  weight: string // serving size as shown: "500 мл", "350 г"; "" when not set
+  price: number
+  weight: string
   image: string
+  is_spicy: boolean
+  is_vegan: boolean
+  is_gluten_free: boolean
+  is_hit: boolean
 }
 
 export type MenuCategory = {
