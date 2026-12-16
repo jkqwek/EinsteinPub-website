@@ -36,6 +36,7 @@ import { AdminBookings } from "./admin/Bookings"
 import { AdminVacancies } from "./admin/Vacancies"
 import { AdminApplications } from "./admin/Applications"
 import { OpenStatus } from "./components/OpenStatus"
+import { ProfessorNote } from "./components/ProfessorNote"
 
 import {
   address,
@@ -80,9 +81,12 @@ function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 w-full z-50 glassmorphism border-0 border-b border-gold/10">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-4 group">
+      <nav className="fixed top-0 left-0 w-full z-50 glassmorphism border-0 border-b border-gold/10">
+        <div className="max-w-7xl mx-auto px-6 h-20 grid grid-cols-3 items-center">
+          <Link
+            to="/"
+            className="flex items-center gap-4 group justify-self-start"
+          >
             <img
               src={logo}
               alt="Einstein Logo"
@@ -93,29 +97,42 @@ function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8">
+          <div className="hidden lg:flex items-center justify-center gap-6 xl:gap-8">
             {links.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
                 className={cn(
-                  "text-sm font-medium tracking-wide uppercase transition-colors relative group",
-                  location.pathname === link.path ? "text-gold" : "text-offwhite-dim hover:text-offwhite",
+                  "text-sm font-medium tracking-wide uppercase transition-colors relative group whitespace-nowrap",
+                  location.pathname === link.path
+                    ? "text-gold"
+                    : "text-offwhite-dim hover:text-offwhite",
                 )}
               >
                 {link.name}
-                <span className={cn(
-                  "absolute -bottom-1 left-0 w-full h-[1px] bg-gold scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300",
-                  location.pathname === link.path && "scale-x-100",
-                )} />
+                <span
+                  className={cn(
+                    "absolute -bottom-1 left-0 w-full h-[1px] bg-gold scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300",
+                    location.pathname === link.path && "scale-x-100",
+                  )}
+                />
               </Link>
             ))}
-            <Link to="/booking" className="px-6 py-2 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors hover:shadow-[0_0_15px_rgba(250,188,85,0.4)]">
+          </div>
+
+          <div className="hidden lg:flex justify-self-end">
+            <Link
+              to="/booking"
+              className="px-6 py-2 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors hover:shadow-[0_0_15px_rgba(250,188,85,0.4)] whitespace-nowrap"
+            >
               Забронировать
             </Link>
           </div>
 
-          <button className="lg:hidden text-gold p-2" onClick={() => setIsOpen(true)}>
+          <button
+            className="lg:hidden text-gold p-2 justify-self-end"
+            onClick={() => setIsOpen(true)}
+          >
             <MenuIcon size={24} />
           </button>
         </div>
@@ -124,16 +141,32 @@ function Navbar() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: "-100%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: "-100%" }} transition={{ type: "tween", duration: 0.4 }}
+            initial={{ opacity: 0, y: "-100%" }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: "-100%" }}
+            transition={{ type: "tween", duration: 0.4 }}
             className="fixed inset-0 z-[60] bg-forest bg-gradient-to-t from-burgundy/50 to-transparent flex flex-col items-center justify-center"
           >
-            <button className="absolute top-6 right-6 text-gold p-2" onClick={() => setIsOpen(false)}>
+            <button
+              className="absolute top-6 right-6 text-gold p-2"
+              onClick={() => setIsOpen(false)}
+            >
               <X size={32} />
             </button>
+
             <div className="flex flex-col items-center gap-8">
               {links.map((link, i) => (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 * i }} key={link.path}>
-                  <Link to={link.path} onClick={() => setIsOpen(false)} className="font-display text-4xl text-offwhite hover:text-gold transition-colors">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 * i }}
+                  key={link.path}
+                >
+                  <Link
+                    to={link.path}
+                    onClick={() => setIsOpen(false)}
+                    className="font-display text-4xl text-offwhite hover:text-gold transition-colors"
+                  >
                     {link.name}
                   </Link>
                 </motion.div>
@@ -147,7 +180,19 @@ function Navbar() {
 }
 
 // --- Components ---
-function HeroStat({ value, label, decimals = 0, prefix = "", suffix = "" }: { value: number; label: string; decimals?: number; prefix?: string; suffix?: string }) {
+function HeroStat({
+  value,
+  label,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+}: {
+  value: number
+  label: string
+  decimals?: number
+  prefix?: string
+  suffix?: string
+}) {
   const [display, setDisplay] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -160,20 +205,34 @@ function HeroStat({ value, label, decimals = 0, prefix = "", suffix = "" }: { va
       const t = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - t, 3)
       setDisplay(value * eased)
+
       if (t < 1) raf = requestAnimationFrame(tick)
       else setDisplay(value)
     }
 
     const el = ref.current
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting) { raf = requestAnimationFrame(tick); observer.disconnect() }
-    }, { threshold: 0.5 })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          raf = requestAnimationFrame(tick)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.5 },
+    )
+
     if (el) observer.observe(el)
 
-    return () => { cancelAnimationFrame(raf); observer.disconnect() }
+    return () => {
+      cancelAnimationFrame(raf)
+      observer.disconnect()
+    }
   }, [value])
 
-  const formatted = decimals > 0 ? display.toFixed(decimals) : Math.round(display).toString()
+  const formatted =
+    decimals > 0
+      ? display.toFixed(decimals)
+      : Math.round(display).toString()
 
   return (
     <div ref={ref} className="text-center">
@@ -190,29 +249,46 @@ function HeroStat({ value, label, decimals = 0, prefix = "", suffix = "" }: { va
 function Home() {
   const { data: events } = useApi<PubEvent[]>("/api/events/")
   const now = new Date()
-  const futureEvents = events?.filter(e => new Date(e.starts_at) >= now).slice(0, 3) || []
+  const futureEvents =
+    events?.filter(e => new Date(e.starts_at) >= now).slice(0, 3) || []
 
-  const subtitles = ["Крафтовое пиво", "Изысканные вина", "Интеллектуальные беседы", "Особые вечера"]
+  const subtitles = [
+    "Крафтовое пиво",
+    "Изысканные вина",
+    "Интеллектуальные беседы",
+    "Особые вечера",
+  ]
+
   const [subIndex, setSubIndex] = useState(0)
 
   useEffect(() => {
-    const timer = setInterval(() => setSubIndex((i) => (i + 1) % subtitles.length), 4000)
+    const timer = setInterval(
+      () => setSubIndex((i) => (i + 1) % subtitles.length),
+      4000,
+    )
+
     return () => clearInterval(timer)
   }, [])
 
   return (
     <div className="min-h-screen">
       <section className="h-screen relative flex items-center justify-center overflow-hidden">
-        
+
         {/* Photo at full strength, no green tint; neutral shading keeps the navbar, headline and stats readable */}
         <div className="absolute inset-0 z-0">
-          <img src={heroBg} alt="Интерьер паба" className="w-full h-full object-cover" />
+          <img
+            src={heroBg}
+            alt="Интерьер паба"
+            className="w-full h-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/25 to-black/70"></div>
         </div>
 
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto mt-10">
           <motion.h1
-            initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl md:text-7xl lg:text-8xl font-display font-black mb-6 leading-tight text-offwhite drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]"
           >
             ГДЕ ПЬЮТ<br />
@@ -221,10 +297,20 @@ function Home() {
             </span>
           </motion.h1>
 
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="h-11 md:h-14 relative mb-10" aria-live="polite">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="h-11 md:h-14 relative mb-10"
+            aria-live="polite"
+          >
             <AnimatePresence mode="wait">
               <motion.p
-                key={subIndex} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.45, ease: "easeOut" }}
+                key={subIndex}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
                 className="absolute inset-0 font-display text-2xl md:text-3xl tracking-wide text-gold-light text-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
               >
                 {subtitles[subIndex]}
@@ -232,34 +318,73 @@ function Home() {
             </AnimatePresence>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.8 }} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/menu" className="px-8 py-3 border border-gold text-gold font-bold uppercase text-sm rounded-sm hover:bg-gold/20 transition-colors w-full sm:w-auto backdrop-blur-md bg-black/20">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+          >
+            <Link
+              to="/menu"
+              className="px-8 py-3 border border-gold text-gold font-bold uppercase text-sm rounded-sm hover:bg-gold/20 transition-colors w-full sm:w-auto backdrop-blur-md bg-black/20"
+            >
               Смотреть меню
             </Link>
-            <Link to="/booking" className="px-8 py-3 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors shadow-[0_0_20px_rgba(250,188,85,0.4)] w-full sm:w-auto">
+
+            <Link
+              to="/booking"
+              className="px-8 py-3 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors shadow-[0_0_20px_rgba(250,188,85,0.4)] w-full sm:w-auto"
+            >
               Забронировать стол
             </Link>
           </motion.div>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 1.2 }} className="absolute bottom-6 md:bottom-10 left-0 right-0 z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.2 }}
+          className="absolute bottom-6 md:bottom-10 left-0 right-0 z-10"
+        >
           <div className="max-w-3xl mx-auto px-6 flex justify-center gap-16 md:gap-32">
             {heroStats.map((s) => (
-              <HeroStat key={s.label} value={s.value} label={s.label} decimals={s.decimals} prefix={s.prefix} suffix={s.suffix} />
+              <HeroStat
+                key={s.label}
+                value={s.value}
+                label={s.label}
+                decimals={s.decimals}
+                prefix={s.prefix}
+                suffix={s.suffix}
+              />
             ))}
           </div>
         </motion.div>
       </section>
 
+      <ProfessorNote />
+
       {/* БЛОК СОБЫТИЙ НА ГЛАВНОЙ */}
       {enabledSections.events && (
         <section className="py-24 px-6 max-w-7xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6"
+          >
             <div>
-              <h2 className="text-3xl md:text-5xl font-display mb-4 text-gold">БЛИЖАЙШИЕ СОБЫТИЯ</h2>
-              <p className="text-offwhite-dim">Особые вечера для ценителей вкуса и хорошей мысли.</p>
+              <h2 className="text-3xl md:text-5xl font-display mb-4 text-gold">
+                БЛИЖАЙШИЕ СОБЫТИЯ
+              </h2>
+              <p className="text-offwhite-dim">
+                Особые вечера для ценителей вкуса и хорошей мысли.
+              </p>
             </div>
-            <Link to="/events" className="text-gold flex items-center gap-2 hover:gap-4 transition-all uppercase text-sm font-bold">
+
+            <Link
+              to="/events"
+              className="text-gold flex items-center gap-2 hover:gap-4 transition-all uppercase text-sm font-bold"
+            >
               Все события <ArrowRight size={16} />
             </Link>
           </motion.div>
@@ -267,7 +392,11 @@ function Home() {
           {futureEvents.length > 0 ? (
             <div className="grid md:grid-cols-3 gap-6">
               {futureEvents.map((event, i) => (
-                <EventCard key={event.id} event={event} index={i} />
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  index={i}
+                />
               ))}
             </div>
           ) : (
@@ -280,13 +409,18 @@ function Home() {
               <div className="w-16 h-16 rounded-full bg-gold/10 flex items-center justify-center mb-6">
                 <CalendarX size={32} className="text-gold" />
               </div>
-              <h3 className="text-2xl md:text-3xl font-display text-offwhite mb-3">Афиша пока пуста</h3>
+
+              <h3 className="text-2xl md:text-3xl font-display text-offwhite mb-3">
+                Афиша пока пуста
+              </h3>
+
               <p className="text-offwhite-dim text-base max-w-lg mb-8 leading-relaxed">
-                Мы готовим для вас новые интересные вечера, дегустации и встречи. 
+                Мы готовим для вас новые интересные вечера, дегустации и встречи.
                 Загляните сюда чуть позже или посмотрите, что уже было в архиве событий.
               </p>
-              <Link 
-                to="/events" 
+
+              <Link
+                to="/events"
                 className="px-8 py-3 bg-transparent border border-gold text-gold font-bold uppercase text-sm rounded-sm hover:bg-gold/10 transition-colors"
               >
                 Перейти в афишу
@@ -297,7 +431,6 @@ function Home() {
       )}
 
       {enabledSections.reviews && <YandexReviews />}
-
     </div>
   )
 }
@@ -305,9 +438,14 @@ function Home() {
 function Placeholder({ title }: { title: string }) {
   return (
     <div className="pt-32 pb-24 px-6 min-h-screen flex flex-col items-center justify-center text-center">
-      <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-4xl md:text-5xl font-display text-gold mb-6">
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-4xl md:text-5xl font-display text-gold mb-6"
+      >
         {title}
       </motion.h1>
+
       <p className="text-offwhite-dim">Раздел скоро появится.</p>
     </div>
   )
@@ -316,11 +454,22 @@ function Placeholder({ title }: { title: string }) {
 function NotFound() {
   return (
     <div className="pt-32 pb-24 px-6 min-h-screen flex flex-col items-center justify-center text-center">
-      <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-7xl md:text-9xl font-display text-gold mb-6">
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-7xl md:text-9xl font-display text-gold mb-6"
+      >
         404
       </motion.h1>
-      <p className="text-offwhite-dim mb-10">Эта страница затерялась где-то в пространстве-времени.</p>
-      <Link to="/" className="px-8 py-3 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors">
+
+      <p className="text-offwhite-dim mb-10">
+        Эта страница затерялась где-то в пространстве-времени.
+      </p>
+
+      <Link
+        to="/"
+        className="px-8 py-3 bg-gold text-forest-dark font-bold uppercase text-sm rounded-sm hover:bg-gold-light transition-colors"
+      >
         На главную
       </Link>
     </div>
@@ -334,10 +483,17 @@ function AppShell() {
   return (
     <>
       {!isAdmin && <Navbar />}
+
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/menu" element={enabledSections.menu ? <Menu /> : <Placeholder title="НАШЕ МЕНЮ" />} />
-        <Route path="/events" element={enabledSections.events ? <Events /> : <Placeholder title="СОБЫТИЯ" />} />
+        <Route
+          path="/menu"
+          element={enabledSections.menu ? <Menu /> : <Placeholder title="НАШЕ МЕНЮ" />}
+        />
+        <Route
+          path="/events"
+          element={enabledSections.events ? <Events /> : <Placeholder title="СОБЫТИЯ" />}
+        />
         <Route
           path="/events/:id"
           element={
@@ -346,10 +502,22 @@ function AppShell() {
               : <Placeholder title="СОБЫТИЯ" />
           }
         />
-        <Route path="/gallery" element={enabledSections.gallery ? <Gallery /> : <Placeholder title="ГАЛЕРЕЯ" />} />
-        <Route path="/booking" element={enabledSections.booking ? <Booking /> : <Placeholder title="БРОНЬ СТОЛА" />} />
-        <Route path="/contacts" element={enabledSections.contacts ? <Contacts /> : <Placeholder title="КОНТАКТЫ" />} />
-        <Route path="/vacancies" element={enabledSections.vacancies ? <Vacancies /> : <Placeholder title="ВАКАНСИИ" />} />
+        <Route
+          path="/gallery"
+          element={enabledSections.gallery ? <Gallery /> : <Placeholder title="ГАЛЕРЕЯ" />}
+        />
+        <Route
+          path="/booking"
+          element={enabledSections.booking ? <Booking /> : <Placeholder title="БРОНЬ СТОЛА" />}
+        />
+        <Route
+          path="/contacts"
+          element={enabledSections.contacts ? <Contacts /> : <Placeholder title="КОНТАКТЫ" />}
+        />
+        <Route
+          path="/vacancies"
+          element={enabledSections.vacancies ? <Vacancies /> : <Placeholder title="ВАКАНСИИ" />}
+        />
         <Route path="/privacy" element={<Privacy />} />
 
         <Route path="/admin/login" element={<AdminLogin />} />
@@ -362,6 +530,7 @@ function AppShell() {
           <Route path="vacancies" element={<AdminVacancies />} />
           <Route path="applications" element={<AdminApplications />} />
         </Route>
+
         <Route path="*" element={<NotFound />} />
       </Routes>
 
@@ -369,42 +538,88 @@ function AppShell() {
         <footer className="bg-forest-dark py-12 border-t border-gold/10">
           <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div>
-              <div className="font-display text-2xl text-gold font-bold mb-4">EINSTEIN</div>
-              <p className="text-offwhite-dim text-sm">Место, где пьют великие умы. Премиальный паб, в котором крафтовая культура встречается с элегантностью.</p>
+              <div className="font-display text-2xl text-gold font-bold mb-4">
+                EINSTEIN
+              </div>
+              <p className="text-offwhite-dim text-sm">
+                Место, где пьют великие умы. Премиальный паб, в котором крафтовая культура встречается с элегантностью.
+              </p>
             </div>
+
             <div>
               <h4 className="font-bold mb-4">Адрес</h4>
-              <a href={mapLink} target="_blank" rel="noopener noreferrer" className="text-offwhite-dim text-sm flex items-start gap-2 mb-2 hover:text-gold transition-colors">
+
+              <a
+                href={mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-offwhite-dim text-sm flex items-start gap-2 mb-2 hover:text-gold transition-colors"
+              >
                 <MapPin size={16} className="shrink-0 mt-0.5" />
-                <span>{address.street}, <span className="whitespace-nowrap">{address.city}</span></span>
+                <span>
+                  {address.street},{" "}
+                  <span className="whitespace-nowrap">{address.city}</span>
+                </span>
               </a>
-              <a href={phone.href} className="text-offwhite-dim text-sm flex items-center gap-2 hover:text-gold transition-colors">
-                <Phone size={16} className="shrink-0" /> {phone.label}
+
+              <a
+                href={phone.href}
+                className="text-offwhite-dim text-sm flex items-center gap-2 hover:text-gold transition-colors"
+              >
+                <Phone size={16} className="shrink-0" />
+                {phone.label}
               </a>
             </div>
+
             <div>
               <h4 className="font-bold mb-4">Часы работы</h4>
+
               <div className="space-y-2 mb-3">
-                {openingHours.map(({ days, time }) => (<p key={days} className="text-offwhite-dim text-sm">{days}: {time}</p>))}
+                {openingHours.map(({ days, time }) => (
+                  <p key={days} className="text-offwhite-dim text-sm">
+                    {days}: {time}
+                  </p>
+                ))}
               </div>
+
               <OpenStatus />
             </div>
+
             <div>
               <h4 className="font-bold mb-4">Мы в соцсетях</h4>
+
               <div className="flex flex-wrap gap-x-4 gap-y-2 text-gold">
                 {socialLinks.map(({ name, href, icon: Icon }) => (
-                  <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-offwhite transition-colors">
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 hover:text-offwhite transition-colors"
+                  >
                     <Icon size={16} /> {name}
                   </a>
                 ))}
               </div>
             </div>
           </div>
+
           <div className="max-w-7xl mx-auto px-6 mt-8 flex flex-wrap gap-x-6 gap-y-2">
             {enabledSections.vacancies && (
-              <Link to="/vacancies" className="text-offwhite-dim text-xs hover:text-gold transition-colors">Вакансии</Link>
+              <Link
+                to="/vacancies"
+                className="text-offwhite-dim text-xs hover:text-gold transition-colors"
+              >
+                Вакансии
+              </Link>
             )}
-            <Link to="/privacy" className="text-offwhite-dim text-xs hover:text-gold transition-colors">Политика конфиденциальности</Link>
+
+            <Link
+              to="/privacy"
+              className="text-offwhite-dim text-xs hover:text-gold transition-colors"
+            >
+              Политика конфиденциальности
+            </Link>
           </div>
         </footer>
       )}
@@ -423,9 +638,20 @@ export default function App() {
   if (loading) {
     return (
       <div className="fixed inset-0 bg-forest flex items-center justify-center z-50">
-        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, ease: "easeOut" }} className="text-gold font-display text-6xl font-black tracking-widest relative">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1, ease: "easeOut" }}
+          className="text-gold font-display text-6xl font-black tracking-widest relative"
+        >
           EINSTEIN
-          <motion.div initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 1.5, delay: 0.5 }} className="absolute -bottom-2 left-0 h-1 bg-gold" />
+
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: "100%" }}
+            transition={{ duration: 1.5, delay: 0.5 }}
+            className="absolute -bottom-2 left-0 h-1 bg-gold"
+          />
         </motion.div>
       </div>
     )

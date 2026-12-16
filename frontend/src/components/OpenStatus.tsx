@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react"
 import { getOpenStatus, type OpenStatus as Status } from "../siteInfo"
 
+type OpenStatusProps = {
+  className?: string
+  compact?: boolean
+}
+
 /**
  * Бейдж «Открыто до 01:00» / «Закрыто · откроется сегодня в 15:00».
  * Обновляется раз в минуту.
  */
-export function OpenStatus({ className = "" }: { className?: string }) {
+export function OpenStatus({
+  className = "",
+  compact = false,
+}: OpenStatusProps) {
   const [status, setStatus] = useState<Status>(() => getOpenStatus())
 
   useEffect(() => {
@@ -20,6 +28,7 @@ export function OpenStatus({ className = "" }: { className?: string }) {
           <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
           <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-emerald-400" />
         </span>
+
         <span className="text-emerald-300 text-sm">
           Открыто до {status.closesAt}
         </span>
@@ -37,11 +46,15 @@ export function OpenStatus({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <span className="w-2.5 h-2.5 rounded-full bg-red-400 shrink-0" />
+
       <span className="text-offwhite-dim text-sm">
-        Закрыто
-        {whenLabel
-          ? ` · откроется ${whenLabel} в ${status.opensAt}`
-          : ` · откроется в ${status.opensAt}`}
+        {compact
+          ? `Закрыто · откроется в ${status.opensAt}`
+          : `Закрыто${
+              whenLabel
+                ? ` · откроется ${whenLabel} в ${status.opensAt}`
+                : ` · откроется в ${status.opensAt}`
+            }`}
       </span>
     </span>
   )
